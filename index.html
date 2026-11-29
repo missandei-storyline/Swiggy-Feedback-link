@@ -598,7 +598,7 @@
     }
 
     .admin-login-bar i {
-      display: none; /* Hide icons on mobile for cleaner look */
+      display: none;
     }
 
     .admin-login-bar input {
@@ -736,7 +736,7 @@
         </label>
         <input type="file" id="fileInput" accept="image/png,image/jpeg,image/jpg">
         <div class="preview-area" id="previewArea"></div>
-        <button class="submit-btn" id="submitBtn" disabled>
+        <button type="button" class="submit-btn" id="submitBtn" disabled>
           <i class="fas fa-paper-plane"></i> Submit screenshot
         </button>
         <div class="message" id="uploadMessage" style="min-height: 1.5rem; margin-top: 0.5rem; color: #ef4444; font-size: 0.9rem; font-weight: 500;"></div>
@@ -755,7 +755,7 @@
             <input type="text" id="adminIdInput" placeholder="Admin ID">
             <i class="fas fa-key" style="margin-left: 0.3rem;"></i>
             <input type="password" id="adminPassInput" placeholder="Password">
-            <button class="login-btn" id="loginBtn">Log in</button>
+            <button type="button" class="login-btn" id="loginBtn">Log in</button>
           </div>
           <div class="message" id="loginMessage" style="color: #ef4444; min-height: 1.2rem; font-size: 0.85rem; font-weight: 600;"></div>
         </div>
@@ -769,9 +769,9 @@
             <div class="date-filter">
               <label for="dateFilter"><i class="fas fa-calendar-alt"></i></label>
               <input type="date" id="dateFilter">
-              <button class="clear-filter" id="clearFilterBtn"><i class="fas fa-times-circle"></i> Clear</button>
+              <button type="button" class="clear-filter" id="clearFilterBtn"><i class="fas fa-times-circle"></i> Clear</button>
             </div>
-            <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            <button type="button" class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
           </div>
         </div>
         <div class="image-grid" id="imageGrid"></div>
@@ -781,7 +781,7 @@
 
   <!-- Modal for image preview -->
   <div class="modal" id="imageModal">
-    <button class="modal-close" id="modalClose"><i class="fas fa-times"></i></button>
+    <button type="button" class="modal-close" id="modalClose"><i class="fas fa-times"></i></button>
     <img src="" alt="Preview" id="modalImage">
   </div>
 
@@ -1020,12 +1020,18 @@
         submitBtn.disabled = false;
       });
 
-      // Submit screenshot
-      submitBtn.addEventListener('click', function() {
+      // Submit screenshot (Fixed for mobile)
+      submitBtn.addEventListener('click', function(e) {
+        e.preventDefault(); // Prevent default button behavior
+
         if (!currentFile) {
           uploadMessage.textContent = 'Please select a file first.';
           return;
         }
+
+        // Disable button to prevent double clicks
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
 
         const reader = new FileReader();
         reader.onload = function(event) {
@@ -1049,6 +1055,7 @@
             refreshAdminGallery();
           }
           
+          // Clear form
           uploadMessage.textContent = '';
           if (currentPreviewUrl) {
             URL.revokeObjectURL(currentPreviewUrl);
@@ -1057,11 +1064,16 @@
           previewArea.innerHTML = '';
           currentFile = null;
           fileInput.value = '';
+          
+          // Reset button state
+          submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit screenshot';
           submitBtn.disabled = true;
           
+          // Show Thank You Modal
           thankYouModal.classList.add('show');
           createConfetti();
           
+          // Reload page after 4 seconds
           setTimeout(() => {
             window.location.reload();
           }, 4000);
@@ -1069,6 +1081,8 @@
         
         reader.onerror = function() {
           uploadMessage.textContent = 'Error reading file. Please try again.';
+          submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit screenshot';
+          submitBtn.disabled = false;
         };
         
         reader.readAsDataURL(currentFile);
