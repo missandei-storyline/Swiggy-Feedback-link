@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feedback Screenshot • Upload & Admin</title>
+  <!-- Font Awesome (icons) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Fonts for bold typography -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Montserrat', system-ui, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background: #f5f7fb;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    .app-container {
+      max-width: 1000px;
+      width: 100%;
+      background: white;
+      border-radius: 2rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+      padding: 2rem 1.8rem;
+      transition: all 0.2s;
+    }
+
+    /* Header with toggle */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      gap: 1rem;
+    }
+
+    .header h1 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: #1e293b;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .header h1 i {
+      color: #3b82f6;
+      font-size: 1.8rem;
+    }
+
+    /* Role toggle */
+    .role-toggle {
+      display: flex;
+      align-items: center;
+      background: #eef2f6;
+      border-radius: 100px;
+      padding: 0.35rem;
+      gap: 0.25rem;
+    }
+
+    .role-btn {
+      border: none;
+      background: transparent;
+      padding: 0.6rem 1.4rem;
+      border-radius: 100px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #64748b;
+      cursor: pointer;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+
+    .role-btn i {
+      font-size: 1rem;
+    }
+
+    .role-btn.active {
+      background: white;
+      color: #1e293b;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+    }
+
+    /* Upload card (customer view) */
+    .upload-section {
+      display: block;
+      animation: fade 0.2s ease;
+    }
+
+    .upload-card {
+      background: #f9fcff;
+      border: 2px dashed #cbd5e1;
+      border-radius: 1.5rem;
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+
+    .upload-card:hover {
+      background: #f0f7ff;
+      border-color: #3b82f6;
+    }
+
+    .upload-card i {
+      font-size: 3.2rem;
+      color: #3b82f6;
+      margin-bottom: 1rem;
+      opacity: 0.85;
+    }
+
+    .upload-card h3 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #0f172a;
+      margin-bottom: 0.4rem;
+    }
+
+    .upload-card p {
+      color: #64748b;
+      font-size: 0.95rem;
+      margin-bottom: 0.5rem;
+    }
+
+    /* Instruction Message */
+    .instruction-msg {
+      background: #fef3c7;
+      color: #d97706;
+      padding: 0.6rem 1rem;
+      border-radius: 100px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.2rem;
+      border: 1px solid #fde68a;
+    }
+
+    .file-input-label {
+      display: inline-block;
+      background: white;
+      border: 1px solid #e2e8f0;
+      padding: 0.7rem 1.8rem;
+      border-radius: 100px;
+      font-weight: 500;
+      color: #1e293b;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 0.5rem;
+    }
+
+    .file-input-label i {
+      font-size: 1rem;
+      margin-right: 0.4rem;
+      color: #3b82f6;
+    }
+
+    .file-input-label:hover {
+      background: #f8fafc;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .preview-area {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    .preview-img {
+      max-width: 120px;
+      max-height: 120px;
+      border-radius: 0.8rem;
+      border: 1px solid #e2e8f0;
+      object-fit: cover;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .submit-btn {
+      background: #3b82f6;
+      border: none;
+      color: white;
+      padding: 0.9rem 2.2rem;
+      border-radius: 100px;
+      font-weight: 600;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 1rem;
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.25);
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background: #2563eb;
+      transform: translateY(-1px);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Admin section */
+    .admin-section {
+      display: none;
+      animation: fade 0.2s ease;
+    }
+
+    .admin-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      gap: 1rem;
+    }
+
+    .admin-header h2 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .admin-header h2 i {
+      color: #3b82f6;
+    }
+
+    .date-filter {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: #f1f5f9;
+      padding: 0.3rem 0.3rem 0.3rem 1rem;
+      border-radius: 100px;
+    }
+
+    .date-filter label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #475569;
+    }
+
+    .date-filter input {
+      border: none;
+      background: white;
+      padding: 0.5rem 1rem;
+      border-radius: 100px;
+      font-size: 0.9rem;
+      color: #1e293b;
+      outline: 2px solid transparent;
+      transition: 0.2s;
+      font-weight: 500;
+    }
+
+    .date-filter input:focus {
+      outline: 2px solid #3b82f6;
+    }
+
+    .clear-filter {
+      background: white;
+      border: none;
+      border-radius: 100px;
+      padding: 0.5rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #64748b;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .clear-filter:hover {
+      background: #e2e8f0;
+    }
+
+    .image-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 1.2rem;
+      margin-top: 1rem;
+    }
+
+    .image-card {
+      background: white;
+      border-radius: 1rem;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+      border: 1px solid #eef2f6;
+      transition: 0.2s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .image-card:hover {
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.06);
+      transform: translateY(-2px);
+    }
+
+    .image-card img {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      background: #f1f5f9;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .image-card img:hover {
+      opacity: 0.9;
+    }
+
+    .card-footer {
+      padding: 0.8rem 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: white;
+    }
+
+    .card-footer .date {
+      font-size: 0.75rem;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-weight: 500;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .action-btn {
+      background: #eef2f6;
+      border: none;
+      border-radius: 2rem;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #3b82f6;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 0.9rem;
+    }
+
+    .action-btn:hover {
+      background: #3b82f6;
+      color: white;
+    }
+
+    .action-btn.delete-btn {
+      color: #ef4444;
+    }
+
+    .action-btn.delete-btn:hover {
+      background: #ef4444;
+      color: white;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3rem 1rem;
+      color: #94a3b8;
+      background: #f8fafc;
+      border-radius: 1.5rem;
+      font-weight: 500;
+    }
+
+    .empty-state i {
+      font-size: 2.5rem;
+      margin-bottom: 0.8rem;
+      opacity: 0.5;
+    }
+
+    /* Modal for image preview */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1.5rem;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal img {
+      max-width: 90vw;
+      max-height: 90vh;
+      border-radius: 1rem;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+      background: white;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+      background: white;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: #1e293b;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      transition: 0.2s;
+    }
+
+    .modal-close:hover {
+      background: #ef4444;
+      color: white;
+    }
+
+    /* THANK YOU CELEBRATION MODAL */
+    .thank-you-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(8px);
+      align-items: center;
+      justify-content: center;
+      z-index: 3000;
+      padding: 1.5rem;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .thank-you-modal.show {
+      display: flex;
+      opacity: 1;
+    }
+
+    .thank-you-card {
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+      border-radius: 2rem;
+      padding: 4rem 3rem;
+      max-width: 700px;
+      width: 100%;
+      text-align: left;
+      box-shadow: 0 25px 50px rgba(234, 88, 12, 0.4);
+      transform: scale(0.8);
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .thank-you-modal.show .thank-you-card {
+      transform: scale(1);
+    }
+
+    /* Decorative circles */
+    .thank-you-card::before {
+      content: '';
+      position: absolute;
+      top: -50px;
+      right: -50px;
+      width: 200px;
+      height: 200px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+    }
+    .thank-you-card::after {
+      content: '';
+      position: absolute;
+      bottom: -80px;
+      left: -30px;
+      width: 150px;
+      height: 150px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 50%;
+    }
+
+    .thank-you-card h1 {
+      font-size: 4.5rem;
+      font-weight: 900;
+      color: white;
+      margin-bottom: 1rem;
+      line-height: 1.1;
+      position: relative;
+      z-index: 2;
+      animation: slideUp 0.6s ease 0.2s both;
+    }
+
+    .thank-you-card p {
+      font-size: 1.1rem;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.95);
+      line-height: 1.6;
+      position: relative;
+      z-index: 2;
+      animation: slideUp 0.6s ease 0.4s both;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Confetti particles */
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: white;
+      opacity: 0.8;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(100vh) rotate(720deg); }
+    }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* admin login bar */
+    .admin-login-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      background: #f8fafc;
+      padding: 0.5rem 1rem;
+      border-radius: 100px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .admin-login-bar i {
+      color: #3b82f6;
+    }
+
+    .admin-login-bar input {
+      border: none;
+      background: transparent;
+      padding: 0.4rem 0.2rem;
+      font-size: 0.9rem;
+      outline: none;
+      width: 100px;
+      font-weight: 500;
+    }
+
+    .admin-login-bar input::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    .login-btn {
+      background: #3b82f6;
+      border: none;
+      border-radius: 100px;
+      padding: 0.4rem 1rem;
+      color: white;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .login-btn:hover {
+      background: #2563eb;
+    }
+
+    .logout-btn {
+      background: transparent;
+      border: 1px solid #e2e8f0;
+      border-radius: 100px;
+      padding: 0.4rem 1rem;
+      font-weight: 500;
+      font-size: 0.85rem;
+      color: #475569;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .logout-btn:hover {
+      background: #fee2e2;
+      border-color: #fecaca;
+      color: #b91c1c;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .admin-controls {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <div class="header">
+      <h1>
+        <i class="fas fa-camera-retro"></i>
+        FeedbackShot
+      </h1>
+      <div class="role-toggle">
+        <button class="role-btn active" id="customerToggle" data-role="customer">
+          <i class="fas fa-user"></i> Customer
+        </button>
+        <button class="role-btn" id="adminToggle" data-role="admin">
+          <i class="fas fa-shield-alt"></i> Admin
+        </button>
+      </div>
+    </div>
+
+    <!-- CUSTOMER UPLOAD SECTION -->
+    <div class="upload-section" id="uploadSection">
+      <div class="upload-card" id="uploadCard">
+        <i class="fas fa-cloud-upload-alt"></i>
+        <h3>Upload your feedback screenshot</h3>
+        <p>PNG, JPG, JPEG up to 10 MB</p>
+        
+        <!-- INSTRUCTION MESSAGE -->
+        <div class="instruction-msg">
+          <i class="fas fa-info-circle"></i> Please upload the image along with the time
+        </div>
+
+        <label for="fileInput" class="file-input-label">
+          <i class="fas fa-folder-open"></i> Choose screenshot
+        </label>
+        <input type="file" id="fileInput" accept="image/png,image/jpeg,image/jpg">
+        <div class="preview-area" id="previewArea"></div>
+        <button class="submit-btn" id="submitBtn" disabled>
+          <i class="fas fa-paper-plane"></i> Submit screenshot
+        </button>
+        <div class="message" id="uploadMessage" style="min-height: 1.5rem; margin-top: 0.5rem; color: #ef4444; font-size: 0.9rem; font-weight: 500;"></div>
+      </div>
+    </div>
+
+    <!-- ADMIN SECTION -->
+    <div class="admin-section" id="adminSection">
+      <!-- login -->
+      <div id="adminLoginPanel">
+        <div style="display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 1.5rem; padding: 2rem 0;">
+          <i class="fas fa-lock" style="font-size: 2.8rem; color: #3b82f6; opacity: 0.8;"></i>
+          <h2 style="font-weight: 600; color: #1e293b;">Admin access</h2>
+          <div class="admin-login-bar">
+            <i class="fas fa-id-card"></i>
+            <input type="text" id="adminIdInput" placeholder="Admin ID">
+            <i class="fas fa-key" style="margin-left: 0.3rem;"></i>
+            <input type="password" id="adminPassInput" placeholder="Password">
+            <button class="login-btn" id="loginBtn">Log in</button>
+          </div>
+          <div class="message" id="loginMessage" style="color: #ef4444; min-height: 1.2rem;"></div>
+        </div>
+      </div>
+
+      <!-- admin gallery -->
+      <div id="adminGalleryPanel" class="hidden">
+        <div class="admin-header">
+          <h2><i class="fas fa-images"></i> Uploaded screenshots</h2>
+          <div class="admin-controls">
+            <div class="date-filter">
+              <label for="dateFilter"><i class="fas fa-calendar-alt"></i></label>
+              <input type="date" id="dateFilter">
+              <button class="clear-filter" id="clearFilterBtn"><i class="fas fa-times-circle"></i> Clear</button>
+            </div>
+            <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+          </div>
+        </div>
+        <div class="image-grid" id="imageGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal for image preview -->
+  <div class="modal" id="imageModal">
+    <button class="modal-close" id="modalClose"><i class="fas fa-times"></i></button>
+    <img src="" alt="Preview" id="modalImage">
+  </div>
+
+  <!-- THANK YOU CELEBRATION MODAL -->
+  <div class="thank-you-modal" id="thankYouModal">
+    <div class="thank-you-card">
+      <h1>Thank you!</h1>
+      <p>We are truly grateful to you for choosing us as your service provider and giving us the opportunity to grow. None of our achievements would have been possible without you and your unwavering support.</p>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ---------- Data storage ----------
+      const STORAGE_KEY = 'feedback_screenshots_v4'; // Updated version to ensure fresh start
+      let screenshots = []; 
+      let currentFile = null;
+      let currentPreviewUrl = null;
+      let isAdminLoggedIn = false;
+
+      // Load from localStorage
+      function loadScreenshots() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+          try {
+            screenshots = JSON.parse(stored);
+          } catch (e) {
+            screenshots = [];
+          }
+        } else {
+          screenshots = [];
+        }
+      }
+
+      // Save to localStorage
+      function saveScreenshots() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(screenshots));
+      }
+
+      // ---------- DOM refs ----------
+      const customerToggle = document.getElementById('customerToggle');
+      const adminToggle = document.getElementById('adminToggle');
+      const uploadSection = document.getElementById('uploadSection');
+      const adminSection = document.getElementById('adminSection');
+      const adminLoginPanel = document.getElementById('adminLoginPanel');
+      const adminGalleryPanel = document.getElementById('adminGalleryPanel');
+      
+      const fileInput = document.getElementById('fileInput');
+      const previewArea = document.getElementById('previewArea');
+      const submitBtn = document.getElementById('submitBtn');
+      const uploadMessage = document.getElementById('uploadMessage');
+      
+      const adminIdInput = document.getElementById('adminIdInput');
+      const adminPassInput = document.getElementById('adminPassInput');
+      const loginBtn = document.getElementById('loginBtn');
+      const loginMessage = document.getElementById('loginMessage');
+      const logoutBtn = document.getElementById('logoutBtn');
+      
+      const imageGrid = document.getElementById('imageGrid');
+      const dateFilter = document.getElementById('dateFilter');
+      const clearFilterBtn = document.getElementById('clearFilterBtn');
+      
+      const modal = document.getElementById('imageModal');
+      const modalImage = document.getElementById('modalImage');
+      const modalClose = document.getElementById('modalClose');
+
+      const thankYouModal = document.getElementById('thankYouModal');
+
+      // ---------- Helper: format date ----------
+      function formatDate(dateString) {
+        if (!dateString) return '';
+        const d = new Date(dateString);
+        return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+
+      // ---------- Confetti Effect ----------
+      function createConfetti() {
+        const card = document.querySelector('.thank-you-card');
+        const colors = ['#ffffff', '#fde047', '#fcd34d', '#fdba74'];
+        
+        for (let i = 0; i < 40; i++) {
+          const confetti = document.createElement('div');
+          confetti.classList.add('confetti');
+          
+          const left = Math.random() * 100;
+          const delay = Math.random() * 2;
+          const duration = 2 + Math.random() * 2;
+          const size = 6 + Math.random() * 10;
+          
+          confetti.style.left = left + '%';
+          confetti.style.width = size + 'px';
+          confetti.style.height = size + 'px';
+          confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+          confetti.style.animationDuration = duration + 's';
+          confetti.style.animationDelay = delay + 's';
+          confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+          
+          card.appendChild(confetti);
+          
+          setTimeout(() => {
+            confetti.remove();
+          }, (duration + delay) * 1000);
+        }
+      }
+
+      // ---------- render admin gallery ----------
+      function renderGallery(filterDate = '') {
+        if (!isAdminLoggedIn) return;
+        
+        let items = [...screenshots].sort((a, b) => b.timestamp - a.timestamp);
+        
+        if (filterDate) {
+          items = items.filter(item => item.date === filterDate);
+        }
+
+        imageGrid.innerHTML = '';
+
+        if (items.length === 0) {
+          const emptyDiv = document.createElement('div');
+          emptyDiv.className = 'empty-state';
+          emptyDiv.innerHTML = `<i class="fas fa-image"></i><p>${filterDate ? 'No screenshots on this date.' : 'No screenshots uploaded yet.'}</p>`;
+          imageGrid.appendChild(emptyDiv);
+          return;
+        }
+
+        items.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'image-card';
+          
+          const img = document.createElement('img');
+          img.src = item.dataUrl;
+          img.alt = 'Feedback screenshot';
+          img.loading = 'lazy';
+          img.addEventListener('click', () => {
+            modalImage.src = item.dataUrl;
+            modal.classList.add('show');
+          });
+          
+          const footer = document.createElement('div');
+          footer.className = 'card-footer';
+          
+          const dateSpan = document.createElement('span');
+          dateSpan.className = 'date';
+          dateSpan.innerHTML = `<i class="fas fa-calendar-alt"></i> ${formatDate(item.date)}`;
+          
+          // Actions container (Download & Delete)
+          const actionsDiv = document.createElement('div');
+          actionsDiv.className = 'card-actions';
+
+          // Download Button
+          const downloadBtn = document.createElement('button');
+          downloadBtn.className = 'action-btn';
+          downloadBtn.innerHTML = '<i class="fas fa-download"></i>';
+          downloadBtn.title = 'Download image';
+          downloadBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const link = document.createElement('a');
+            link.href = item.dataUrl;
+            link.download = `feedback_${item.date}_${item.id.slice(0,8)}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          });
+
+          // Delete Button
+          const deleteBtn = document.createElement('button');
+          deleteBtn.className = 'action-btn delete-btn';
+          deleteBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
+          deleteBtn.title = 'Delete image';
+          deleteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            // Confirm deletion
+            if (confirm('Are you sure you want to delete this screenshot permanently?')) {
+              // Remove from array
+              screenshots = screenshots.filter(s => s.id !== item.id);
+              saveScreenshots();
+              // Refresh the gallery
+              refreshAdminGallery();
+            }
+          });
+
+          actionsDiv.appendChild(downloadBtn);
+          actionsDiv.appendChild(deleteBtn);
+          
+          footer.appendChild(dateSpan);
+          footer.appendChild(actionsDiv);
+          
+          card.appendChild(img);
+          card.appendChild(footer);
+          imageGrid.appendChild(card);
+        });
+      }
+
+      function refreshAdminGallery() {
+        const filter = dateFilter.value;
+        renderGallery(filter);
+      }
+
+      // ---------- Customer upload logic ----------
+      fileInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        
+        if (!file.type.startsWith('image/')) {
+          uploadMessage.textContent = 'Please select an image file.';
+          submitBtn.disabled = true;
+          if (currentPreviewUrl) {
+            URL.revokeObjectURL(currentPreviewUrl);
+            currentPreviewUrl = null;
+          }
+          previewArea.innerHTML = '';
+          currentFile = null;
+          return;
+        }
+        
+        if (file.size > 10 * 1024 * 1024) {
+          uploadMessage.textContent = 'File too large. Max 10 MB.';
+          submitBtn.disabled = true;
+          if (currentPreviewUrl) {
+            URL.revokeObjectURL(currentPreviewUrl);
+            currentPreviewUrl = null;
+          }
+          previewArea.innerHTML = '';
+          currentFile = null;
+          return;
+        }
+
+        if (currentPreviewUrl) {
+          URL.revokeObjectURL(currentPreviewUrl);
+        }
+        previewArea.innerHTML = '';
+        uploadMessage.textContent = '';
+        
+        currentFile = file;
+        currentPreviewUrl = URL.createObjectURL(file);
+        
+        const previewImg = document.createElement('img');
+        previewImg.src = currentPreviewUrl;
+        previewImg.className = 'preview-img';
+        previewArea.appendChild(previewImg);
+        
+        submitBtn.disabled = false;
+      });
+
+      // Submit screenshot
+      submitBtn.addEventListener('click', function() {
+        if (!currentFile) {
+          uploadMessage.textContent = 'Please select a file first.';
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(event) {
+          const dataUrl = event.target.result;
+          const now = new Date();
+          const dateStr = now.toISOString().slice(0, 10); 
+          const timestamp = now.getTime();
+          const id = 'img_' + timestamp + '_' + Math.random().toString(36).substring(2, 8);
+          
+          const newScreenshot = {
+            id: id,
+            dataUrl: dataUrl,
+            date: dateStr,
+            timestamp: timestamp
+          };
+          
+          screenshots.push(newScreenshot);
+          saveScreenshots();
+          
+          if (isAdminLoggedIn) {
+            refreshAdminGallery();
+          }
+          
+          // Clear form silently
+          uploadMessage.textContent = '';
+          if (currentPreviewUrl) {
+            URL.revokeObjectURL(currentPreviewUrl);
+            currentPreviewUrl = null;
+          }
+          previewArea.innerHTML = '';
+          currentFile = null;
+          fileInput.value = '';
+          submitBtn.disabled = true;
+          
+          // Show Thank You Modal with confetti
+          thankYouModal.classList.add('show');
+          createConfetti();
+          
+          // AUTO REFRESH PAGE AFTER 4 SECONDS
+          setTimeout(() => {
+            window.location.reload();
+          }, 4000);
+        };
+        
+        reader.onerror = function() {
+          uploadMessage.textContent = 'Error reading file. Please try again.';
+        };
+        
+        reader.readAsDataURL(currentFile);
+      });
+
+      // ---------- toggle role ----------
+      function setRole(role) {
+        if (role === 'customer') {
+          customerToggle.classList.add('active');
+          adminToggle.classList.remove('active');
+          uploadSection.style.display = 'block';
+          adminSection.style.display = 'none';
+          if (!isAdminLoggedIn) {
+            adminLoginPanel.classList.remove('hidden');
+            adminGalleryPanel.classList.add('hidden');
+          }
+        } else {
+          adminToggle.classList.add('active');
+          customerToggle.classList.remove('active');
+          uploadSection.style.display = 'none';
+          adminSection.style.display = 'block';
+          
+          if (isAdminLoggedIn) {
+            adminLoginPanel.classList.add('hidden');
+            adminGalleryPanel.classList.remove('hidden');
+            refreshAdminGallery();
+          } else {
+            adminLoginPanel.classList.remove('hidden');
+            adminGalleryPanel.classList.add('hidden');
+          }
+        }
+      }
+
+      customerToggle.addEventListener('click', () => setRole('customer'));
+      adminToggle.addEventListener('click', () => setRole('admin'));
+
+      // ---------- admin login ----------
+      const ADMIN_ID = 'K281';
+      const ADMIN_PASS = '211225';
+
+      loginBtn.addEventListener('click', function() {
+        const id = adminIdInput.value.trim();
+        const pass = adminPassInput.value.trim();
+        
+        if (id === ADMIN_ID && pass === ADMIN_PASS) {
+          isAdminLoggedIn = true;
+          loginMessage.textContent = '';
+          adminLoginPanel.classList.add('hidden');
+          adminGalleryPanel.classList.remove('hidden');
+          refreshAdminGallery();
+          
+          adminIdInput.value = '';
+          adminPassInput.value = '';
+        } else {
+          loginMessage.textContent = 'Invalid ID or password.';
+        }
+      });
+
+      // logout
+      logoutBtn.addEventListener('click', function() {
+        isAdminLoggedIn = false;
+        adminLoginPanel.classList.remove('hidden');
+        adminGalleryPanel.classList.add('hidden');
+        loginMessage.textContent = '';
+        dateFilter.value = '';
+        adminIdInput.value = '';
+        adminPassInput.value = '';
+      });
+
+      // ---------- date filter ----------
+      dateFilter.addEventListener('change', function() {
+        if (isAdminLoggedIn) {
+          renderGallery(dateFilter.value);
+        }
+      });
+
+      clearFilterBtn.addEventListener('click', function() {
+        dateFilter.value = '';
+        if (isAdminLoggedIn) {
+          renderGallery('');
+        }
+      });
+
+      // ---------- modal close ----------
+      modalClose.addEventListener('click', () => {
+        modal.classList.remove('show');
+      });
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.remove('show');
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('show')) {
+          modal.classList.remove('show');
+        }
+      });
+
+      // ---------- Initialisation ----------
+      loadScreenshots();
+      setRole('customer');
+      
+      adminIdInput.value = '';
+      adminPassInput.value = '';
+      
+      previewArea.innerHTML = '';
+      submitBtn.disabled = true;
+    })();
+  </script>
+</body>
+</html>
