@@ -170,13 +170,17 @@
     </div>
   </div>
 
-  <script>
-    // Your Cloudinary Configuration
+  <script type="module">
+    // --- YOUR SUPABASE CREDENTIALS ---
+    const SUPABASE_URL = "https://knexqzhlwaxwtbjbpiae.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_n_p6RZJxebYsskJfrdXdEQ_VAinqpdC"; 
+    
+    // --- YOUR CLOUDINARY CONFIGURATION ---
     const CLOUDINARY_CLOUD_NAME = "fbdfugcs";
     const CLOUDINARY_UPLOAD_PRESET = "feedback-screenshots";
 
     // --- APPLICATION LOGIC ---
-    let screenshots = JSON.parse(localStorage.getItem('feedback_gallery')) || [];
+    let screenshots = [];
     let currentFile = null;
     let currentPreviewUrl = null;
     let isAdminLoggedIn = false;
@@ -209,14 +213,63 @@
     const modalClose = document.getElementById('modalClose');
     const thankYouModal = document.getElementById('thankYouModal');
 
-    // Format Date
+    // --- SUPABASE API HELPERS ---
+    async function fetchFromSupabase() {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/screenshots?select=*&order=timestamp.desc`, {
+          headers: {
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+          }
+        });
+        if (!res.ok) {
+            const err = await res.text();
+            throw new Error(err || "Failed to fetch");
+        }
+        const data = await res.json();
+        screenshots = data;
+        if (isAdminLoggedIn) renderGallery(dateFilter.value);
+      } catch (error) {
+        console.error(error);
+        if (isAdminLoggedIn) imageGrid.innerHTML = `<div class="empty-state" style="color:red;">Error loading data: ${error.message}</div>`;
+      }
+    }
+
+    async function saveToSupabase(newImage) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/screenshots`, {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify(newImage)
+      });
+      if (!res.ok) {
+          const err = await res.text();
+          throw new Error(err || "Failed to save to database.");
+      }
+    }
+
+    async function deleteFromSupabase(id) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/screenshots?id=eq.${id}`, {
+        method: 'DELETE',
+        headers: {
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+        }
+      });
+      if (!res.ok) throw new Error("Failed to delete.");
+    }
+
+    // --- UI LOGIC ---
     function formatDate(dateString) {
       if (!dateString) return '';
       const d = new Date(dateString);
       return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
     }
 
-    // Confetti
     function createConfetti() {
       const card = document.querySelector('.thank-you-card');
       const colors = ['#ffffff', '#fde047', '#fcd34d', '#fdba74'];
@@ -234,7 +287,6 @@
       }
     }
 
-    // Render Gallery
     function renderGallery(filterDate = '') {
       if (!isAdminLoggedIn) return;
       
@@ -253,9 +305,9 @@
         card.className = 'image-card';
         
         const img = document.createElement('img');
-        img.src = item.imageUrl.replace('/upload/', '/upload/w_300,h_200,c_fill/');
+        img.src = item.image_url.replace('/upload/', '/upload/w_300,h_200,c_fill/');
         img.onclick = () => {
-          modalImage.src = item.imageUrl;
+          modalImage.src = item.image_url;
           modal.classList.add('show');
         };
         
@@ -275,7 +327,7 @@
         dlBtn.onclick = (e) => {
           e.stopPropagation();
           const a = document.createElement('a');
-          a.href = item.imageUrl;
+          a.href = item.image_url;
           a.download = `feedback_${item.date}.png`;
           a.target = "_blank";
           a.click();
@@ -284,12 +336,11 @@
         const delBtn = document.createElement('button');
         delBtn.className = 'action-btn delete-btn';
         delBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
-        delBtn.onclick = (e) => {
+        delBtn.onclick = async (e) => {
           e.stopPropagation();
-          if (confirm('Remove this screenshot from the local gallery? (The Cloudinary image will remain on the server).')) {
-            screenshots = screenshots.filter(s => s.id !== item.id);
-            localStorage.setItem('feedback_gallery', JSON.stringify(screenshots));
-            renderGallery(dateFilter.value);
+          if (confirm('Delete this record from the admin gallery?')) {
+            await deleteFromSupabase(item.id);
+            fetchFromSupabase();
           }
         };
 
@@ -304,7 +355,6 @@
       });
     }
 
-    // File Selection
     fileInput.addEventListener('change', function(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -330,7 +380,6 @@
       submitBtn.disabled = false;
     });
 
-    // SUBMIT LOGIC (Upload to Cloudinary)
     submitBtn.addEventListener('click', async function(e) {
       e.preventDefault();
       
@@ -344,6 +393,7 @@
       uploadMessage.textContent = '';
 
       try {
+        // 1. Upload to Cloudinary
         const formData = new FormData();
         formData.append("file", currentFile);
         formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
@@ -360,20 +410,17 @@
           throw new Error(cloudinaryData.error?.message || "Cloudinary upload failed.");
         }
 
-        // Save image info to LocalStorage so Admin can see it
+        // 2. Save to Supabase
         const now = new Date();
         const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
         
-        const newImage = {
-          id: cloudinaryData.public_id,
-          imageUrl: cloudinaryData.secure_url,
+        const newImageRecord = {
+          image_url: cloudinaryData.secure_url,
           date: dateStr,
           timestamp: now.getTime()
         };
 
-        screenshots.push(newImage);
-        screenshots.sort((a, b) => b.timestamp - a.timestamp);
-        localStorage.setItem('feedback_gallery', JSON.stringify(screenshots));
+        await saveToSupabase(newImageRecord);
 
         // Clear Form
         if (currentPreviewUrl) URL.revokeObjectURL(currentPreviewUrl);
@@ -402,7 +449,6 @@
       }
     });
 
-    // Role Toggle
     function setRole(role) {
       if (role === 'customer') {
         customerToggle.classList.add('active');
@@ -418,7 +464,7 @@
         if (isAdminLoggedIn) {
           adminLoginPanel.classList.add('hidden');
           adminGalleryPanel.classList.remove('hidden');
-          renderGallery(dateFilter.value);
+          fetchFromSupabase();
         } else {
           adminLoginPanel.classList.remove('hidden');
           adminGalleryPanel.classList.add('hidden');
@@ -429,14 +475,14 @@
     customerToggle.onclick = () => setRole('customer');
     adminToggle.onclick = () => setRole('admin');
 
-    // Admin Login
     loginBtn.onclick = function() {
       if (adminIdInput.value.trim() === 'K281' && adminPassInput.value.trim() === '211225') {
         isAdminLoggedIn = true;
         loginMessage.textContent = '';
         adminLoginPanel.classList.add('hidden');
         adminGalleryPanel.classList.remove('hidden');
-        renderGallery();
+        imageGrid.innerHTML = '<div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Loading from cloud...</p></div>';
+        fetchFromSupabase();
         adminIdInput.value = '';
         adminPassInput.value = '';
       } else {
@@ -444,7 +490,6 @@
       }
     };
 
-    // Logout
     logoutBtn.onclick = function() {
       isAdminLoggedIn = false;
       adminLoginPanel.classList.remove('hidden');
@@ -453,7 +498,6 @@
       dateFilter.value = '';
     };
 
-    // Date Filter
     dateFilter.onchange = function() {
       if (isAdminLoggedIn) renderGallery(dateFilter.value);
     };
@@ -463,7 +507,6 @@
       if (isAdminLoggedIn) renderGallery('');
     };
 
-    // Modals
     modalClose.onclick = () => modal.classList.remove('show');
     modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('show'); };
 
